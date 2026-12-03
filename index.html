@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Petualangan Huruf Hijaiyah - Belajar Membaca Al-Qur'an untuk Anak</title>
+    
+    <!-- Google Fonts: Fredoka (Ramah Anak) & Amiri + Scheherazade New (Tipografi Arab Jelas) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Fredoka:wght@400;500;600;700&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Fredoka', 'sans-serif'],
+                        arabic: ['"Scheherazade New"', 'Amiri', 'serif'],
+                    },
+                    colors: {
+                        mint: {
+                            50: '#F0FDF4',
+                            100: '#DCFCE7',
+                            200: '#BBF7D0',
+                            400: '#4ADE80',
+                            500: '#22C55E',
+                            600: '#16A34A',
+                        },
+                        sky: {
+                            50: '#F0F9FF',
+                            100: '#E0F2FE',
+                            200: '#BAE6FD',
+                            400: '#38BDF8',
+                            500: '#0EA5E9',
+                            600: '#0284C7',
+                        },
+                        sun: {
+                            50: '#FEFCE8',
+                            100: '#FEF9C3',
+                            200: '#FEF08A',
+                            400: '#FACC15',
+                            500: '#EAB308',
+                            600: '#CA8A04',
+                        },
+                        coral: {
+                            100: '#FFE4E6',
+                            400: '#FB7185',
+                            500: '#F43F5E',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Animations & Kid-Friendly Tactile 3D Buttons */
+        body {
+            background-color: #F4FBF7;
+            background-image: 
+                radial-gradient(#BAE6FD 1.5px, transparent 1.5px),
+                radial-gradient(#BBF7D0 1.5px, #F4FBF7 1.5px);
+            background-size: 40px 40px;
+            background-position: 0 0, 20px 20px;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn-3d {
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+        }
+        .btn-3d:active {
+            transform: translateY(4px) scale(0.97);
+        }
+
+        @keyframes popBounce {
+            0% { transform: scale(1); }
+            35% { transform: scale(1.16) rotate(-3deg); }
+            70% { transform: scale(0.95) rotate(2deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+        .animate-pop {
+            animation: popBounce 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: floatSlow 3.5s ease-in-out infinite;
+        }
+
+        /* Custom Scrollbar for Letter Picker */
+        .custom-scroll::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #E0F2FE;
+            border-radius: 999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #38BDF8;
+            border-radius: 999px;
+        }
+
+        /* Arabic text rendering optimization */
+        .arabic-glyph {
+            font-family: 'Scheherazade New', 'Amiri', serif;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- ==================== HEADER / NAVBAR ==================== -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b-4 border-mint-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand Logo -->
+            <button onclick="navigateTo('home')" class="flex items-center gap-3 text-left group focus:outline-none">
+                <div class="w-11 h-11 shrink-0 rounded-2xl bg-gradient-to-br from-mint-400 to-sky-400 flex items-center justify-center text-white shadow-md overflow-hidden group-hover:scale-105 transition-transform">
+                    <span dir="rtl" class="arabic-glyph text-xl font-bold leading-none tracking-normal">أ ب</span>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-800 leading-tight">Petualangan Hijaiyah</h1>
+                    <p class="text-xs text-slate-500 font-medium">Kurikulum Interaktif Anak</p>
+                </div>
+            </button>
+
+            <!-- Level Quick Switcher Pills -->
+            <nav class="flex items-center gap-1.5 sm:gap-2 bg-slate-100 p-1.5 rounded-2xl">
+                <button onclick="navigateTo('home')" id="nav-home" class="nav-pill px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-sky-600 shadow-sm">
+                    🏠 Beranda
+                </button>
+                <button onclick="navigateTo('level1')" id="nav-level1" class="nav-pill px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                    1️⃣ Huruf
+                </button>
+                <button onclick="navigateTo('level2')" id="nav-level2" class="nav-pill px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                    2️⃣ Harakat
+                </button>
+                <button onclick="navigateTo('level3')" id="nav-level3" class="nav-pill px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900">
+                    3️⃣ Rangkai
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ==================== AUDIO STATUS BAR (LIVE FEEDBACK) ==================== -->
+    <div class="bg-sky-50 border-b border-sky-200 px-4 py-2">
+        <div class="max-w-6xl mx-auto flex items-center justify-center sm:justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2">
+                <span id="audio-indicator" class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                <span id="audio-status-text" class="font-semibold text-slate-700">Siap belajar! Klik huruf atau kartu untuk mendengar suara.</span>
+            </div>
+            <div class="hidden sm:block text-slate-400 font-medium">
+                Sentuh kartu & dengarkan bunyinya 🔊
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- ==================== VIEW 0: LANDING PAGE / BERANDA ==================== -->
+        <section id="view-home" class="space-y-8">
+            <!-- Hero Banner -->
+            <div class="relative overflow-hidden bg-gradient-to-br from-mint-100 via-sky-100 to-sun-100 rounded-3xl p-6 sm:p-10 border-4 border-white shadow-xl">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-7 space-y-4 text-center lg:text-left">
+                        <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 text-mint-600 font-bold text-xs sm:text-sm shadow-sm">
+                            ✨ Kurikulum Bertahap Dasar Membaca Al-Qur'an
+                        </span>
+                        <h2 class="text-3xl sm:text-5xl font-bold text-slate-800 leading-tight">
+                            Petualangan <span class="text-sky-600">Huruf Hijaiyah</span>
+                        </h2>
+                        <p class="text-slate-600 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto lg:mx-0">
+                            Belajar mengenal huruf Arab tunggal, memahami 3 harakat dasar, hingga merangkai bunyi vokal secara mandiri dengan cara yang seru dan interaktif!
+                        </p>
+                        <div class="pt-2 flex flex-wrap justify-center lg:justify-start gap-3">
+                            <button onclick="navigateTo('level1')" class="btn-3d px-7 py-3.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-bold text-base sm:text-lg shadow-[0_5px_0_#0284C7] flex items-center gap-2">
+                                <span>🚀 Mulai Belajar Sekarang</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Decorative Mascot / Card Preview -->
+                    <div class="lg:col-span-5 flex justify-center">
+                        <div class="animate-float bg-white rounded-3xl p-6 border-4 border-sun-200 shadow-lg w-full max-w-xs text-center space-y-3">
+                            <div class="flex justify-center gap-3">
+                                <span class="w-16 h-16 rounded-2xl bg-mint-100 text-mint-600 arabic-glyph text-4xl font-bold flex items-center justify-center border-2 border-mint-200">اَ</span>
+                                <span class="w-16 h-16 rounded-2xl bg-sky-100 text-sky-600 arabic-glyph text-4xl font-bold flex items-center justify-center border-2 border-sky-200">بِ</span>
+                                <span class="w-16 h-16 rounded-2xl bg-sun-100 text-sun-600 arabic-glyph text-4xl font-bold flex items-center justify-center border-2 border-sun-200">تُ</span>
+                            </div>
+                            <p class="font-bold text-slate-700 text-lg">A • BI • TU</p>
+                            <p class="text-xs text-slate-500">Sentuh, Dengar, dan Ucapkan!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3 Curriculum Levels Cards -->
+            <div class="space-y-4">
+                <div class="text-center">
+                    <h3 class="text-2xl font-bold text-slate-800">Pilih Tahap Belajar (Kurikulum)</h3>
+                    <p class="text-sm text-slate-500">Ikuti urutan dari Level 1 sampai Level 3 untuk hasil terbaik</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Card Level 1 -->
+                    <div onclick="navigateTo('level1')" class="cursor-pointer group bg-white rounded-3xl p-6 border-4 border-mint-200 hover:border-mint-400 shadow-md hover:shadow-xl transition-all flex flex-col justify-between">
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span class="px-3.5 py-1 rounded-full bg-mint-100 text-mint-700 font-bold text-xs">LEVEL 1 • DASAR</span>
+                                <span class="text-3xl group-hover:scale-125 transition-transform">🔤</span>
+                            </div>
+                            <div class="w-24 h-24 mx-auto rounded-2xl bg-mint-50 border-2 border-mint-200 flex items-center justify-center px-2 overflow-hidden">
+                                <span dir="rtl" class="arabic-glyph text-2xl font-bold text-mint-600 leading-none whitespace-nowrap">أ ب ت</span>
+                            </div>
+                            <h4 class="text-xl font-bold text-slate-800 text-center">Huruf Hijaiyah Tunggal</h4>
+                            <p class="text-sm text-slate-600 text-center leading-relaxed">
+                                Mengenal bentuk dan nama asli 29 huruf Hijaiyah dari <strong>Alif</strong> sampai <strong>Ya</strong>. Klik huruf untuk langsung mendengar suaranya.
+                            </p>
+                        </div>
+                        <button class="mt-6 w-full py-3 rounded-2xl bg-mint-500 group-hover:bg-mint-600 text-white font-bold shadow-[0_4px_0_#16A34A] transition-colors">
+                            Mainkan Level 1 →
+                        </button>
+                    </div>
+
+                    <!-- Card Level 2 -->
+                    <div onclick="navigateTo('level2')" class="cursor-pointer group bg-white rounded-3xl p-6 border-4 border-sky-200 hover:border-sky-400 shadow-md hover:shadow-xl transition-all flex flex-col justify-between">
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span class="px-3.5 py-1 rounded-full bg-sky-100 text-sky-700 font-bold text-xs">LEVEL 2 • TANDA BACA</span>
+                                <span class="text-3xl group-hover:scale-125 transition-transform">🎵</span>
+                            </div>
+                            <div class="w-20 h-20 mx-auto rounded-2xl bg-sky-50 border-2 border-sky-200 flex items-center justify-center">
+                                <span class="arabic-glyph text-5xl font-bold text-sky-600">ـَ ـِ ـُ</span>
+                            </div>
+                            <h4 class="text-xl font-bold text-slate-800 text-center">3 Harakat Dasar</h4>
+                            <p class="text-sm text-slate-600 text-center leading-relaxed">
+                                Mengenal <strong>Fathah, Kasrah, dan Dhammah</strong>. Dengarkan nama harakat dan tekan tombol <em>Fungsi</em> untuk tahu cara kerjanya!
+                            </p>
+                        </div>
+                        <button class="mt-6 w-full py-3 rounded-2xl bg-sky-500 group-hover:bg-sky-600 text-white font-bold shadow-[0_4px_0_#0284C7] transition-colors">
+                            Mainkan Level 2 →
+                        </button>
+                    </div>
+
+                    <!-- Card Level 3 -->
+                    <div onclick="navigateTo('level3')" class="cursor-pointer group bg-white rounded-3xl p-6 border-4 border-sun-200 hover:border-sun-400 shadow-md hover:shadow-xl transition-all flex flex-col justify-between">
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span class="px-3.5 py-1 rounded-full bg-sun-100 text-amber-800 font-bold text-xs">LEVEL 3 • PRAKTIK</span>
+                                <span class="text-3xl group-hover:scale-125 transition-transform">🧪</span>
+                            </div>
+                            <div class="w-24 h-24 mx-auto rounded-2xl bg-sun-50 border-2 border-sun-200 flex items-center justify-center px-2 overflow-hidden">
+                                <span dir="rtl" class="arabic-glyph text-2xl font-bold text-amber-600 leading-tight whitespace-nowrap">بَ بِ بُ</span>
+                            </div>
+                            <h4 class="text-xl font-bold text-slate-800 text-center">Rangkai Huruf + Harakat</h4>
+                            <p class="text-sm text-slate-600 text-center leading-relaxed">
+                                Pilih huruf Hijaiyah, gabungkan dengan harakat pilihanmu, lalu tekan tombol <strong>BUNYI</strong> untuk mendengar hasil bacaannya!
+                            </p>
+                        </div>
+                        <button class="mt-6 w-full py-3 rounded-2xl bg-amber-400 group-hover:bg-amber-500 text-slate-900 font-bold shadow-[0_4px_0_#CA8A04] transition-colors">
+                            Mainkan Level 3 →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 1: LEVEL 1 - HURUF HIJAIYAH TUNGGAL ==================== -->
+        <section id="view-level1" class="hidden space-y-6">
+            <!-- Level Header & Active Display Banner -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border-4 border-mint-200 shadow-md flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="text-center md:text-left space-y-1">
+                    <span class="inline-block px-3 py-1 rounded-full bg-mint-100 text-mint-700 font-bold text-xs">LEVEL 1</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">Mengenal Huruf Hijaiyah Tunggal</h2>
+                    <p class="text-sm text-slate-500">Klik salah satu kartu huruf di bawah ini untuk mendengar pengucapannya (Kanan ke Kiri).</p>
+                </div>
+
+                <!-- Live Spotlight Card -->
+                <div id="l1-spotlight" class="flex items-center gap-4 bg-gradient-to-r from-mint-50 to-sky-50 px-6 py-3 rounded-2xl border-2 border-mint-300 min-w-[240px] justify-center">
+                    <div id="l1-spot-arabic" class="arabic-glyph text-5xl sm:text-6xl font-bold text-mint-600">ا</div>
+                    <div class="text-left">
+                        <div class="text-xs text-slate-400 font-semibold uppercase">Huruf Terpilih</div>
+                        <div id="l1-spot-name" class="text-2xl font-bold text-slate-800">Alif</div>
+                        <button onclick="replayLastLevel1()" class="mt-1 text-xs font-bold text-sky-600 hover:underline flex items-center gap-1">
+                            🔊 Ulangi Suara
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RTL Grid of 29 Hijaiyah Letters -->
+            <div dir="rtl" id="hijaiyah-grid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-7 gap-3 sm:gap-4">
+                <!-- Populated dynamically via JS -->
+            </div>
+
+            <!-- Navigation Footer -->
+            <div class="flex justify-between items-center pt-4">
+                <button onclick="navigateTo('home')" class="px-5 py-2.5 rounded-xl bg-white border-2 border-slate-200 font-bold text-slate-600 hover:bg-slate-50">
+                    ← Beranda
+                </button>
+                <button onclick="navigateTo('level2')" class="btn-3d px-6 py-3 rounded-2xl bg-sky-500 text-white font-bold shadow-[0_4px_0_#0284C7]">
+                    Lanjut ke Level 2: Harakat →
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 2: LEVEL 2 - MENGENAL 3 HARAKAT DASAR ==================== -->
+        <section id="view-level2" class="hidden space-y-6">
+            <!-- Header -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border-4 border-sky-200 shadow-md text-center md:text-left flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="space-y-1">
+                    <span class="inline-block px-3 py-1 rounded-full bg-sky-100 text-sky-700 font-bold text-xs">LEVEL 2</span>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">Mengenal 3 Harakat Dasar</h2>
+                    <p class="text-sm text-slate-500">Klik <strong>tanda harakat / tombol suara</strong> untuk mendengar namanya, atau klik <strong>tombol Fungsi</strong> untuk penjelasan kegunaannya.</p>
+                </div>
+                <div class="bg-sky-50 px-4 py-2.5 rounded-2xl border border-sky-200 text-xs text-sky-800 font-medium max-w-xs">
+                    💡 <strong>Tips Guru/Orang Tua:</strong> Harakat adalah tanda baca yang memberi bunyi vokal <strong>A, I, U</strong> pada huruf Arab.
+                </div>
+            </div>
+
+            <!-- 3 Harakat Cards -->
+            <div id="harakat-cards-container" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Populated dynamically via JS -->
+            </div>
+
+            <!-- Visual Function Explanation Box (Interactive Banner) -->
+            <div id="harakat-function-banner" class="hidden bg-amber-50 border-4 border-amber-300 rounded-3xl p-6 shadow-md transition-all">
+                <div class="flex flex-col sm:flex-row items-center gap-5">
+                    <div id="func-banner-symbol" class="w-24 h-24 shrink-0 rounded-2xl bg-white border-2 border-amber-300 flex items-center justify-center arabic-glyph text-6xl font-bold text-amber-600 shadow-sm">
+                        اَ
+                    </div>
+                    <div class="flex-grow text-center sm:text-left space-y-2">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-200 text-amber-900 font-bold text-xs">
+                            💡 PENJELASAN FUNGSI HARAKAT
+                        </div>
+                        <h3 id="func-banner-title" class="text-2xl font-bold text-slate-800">Fungsi Harakat Fathah</h3>
+                        <p id="func-banner-desc" class="text-slate-700 text-base leading-relaxed">
+                            Fathah berbentuk garis miring kecil di ATAS huruf. Fungsinya memberi bunyi vokal "A" (seperti mulut terbuka).
+                        </p>
+                    </div>
+                    <button onclick="replayCurrentFunctionAudio()" class="btn-3d shrink-0 px-5 py-3 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-bold shadow-[0_4px_0_#CA8A04] flex items-center gap-2">
+                        <span>🔊 Dengar Penjelasan</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Navigation Footer -->
+            <div class="flex justify-between items-center pt-4">
+                <button onclick="navigateTo('level1')" class="px-5 py-2.5 rounded-xl bg-white border-2 border-slate-200 font-bold text-slate-600 hover:bg-slate-50">
+                    ← Level 1: Huruf
+                </button>
+                <button onclick="navigateTo('level3')" class="btn-3d px-6 py-3 rounded-2xl bg-amber-400 text-slate-900 font-bold shadow-[0_4px_0_#CA8A04]">
+                    Lanjut ke Level 3: Rangkai Bunyi →
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 3: LEVEL 3 - LABORATORIUM MERANGKAI HURUF + HARAKAT ==================== -->
+        <section id="view-level3" class="hidden space-y-6">
+            <!-- Header -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border-4 border-sun-200 shadow-md">
+                <span class="inline-block px-3 py-1 rounded-full bg-sun-100 text-amber-800 font-bold text-xs mb-1">LEVEL 3 • LABORATORIUM BUNYI</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-800">Rangkai Huruf + Harakat</h2>
+                <p class="text-sm text-slate-500">Pilih 1 huruf Hijaiyah, pilih 1 harakat dasar, lalu tekan tombol besar <strong>BUNYI</strong>!</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- LEFT: STEP 2 HARAKAT SELECTOR (DESKTOP) -->
+                <div class="lg:col-span-4 order-2 lg:order-1">
+                    <div class="bg-white rounded-3xl p-5 border-4 border-sky-200 shadow-sm space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="font-bold text-lg text-slate-800 flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-full bg-sky-500 text-white text-sm flex items-center justify-center">2</span>
+                                Pilih Harakat
+                            </h3>
+                            <span id="l3-selected-harakat-badge" class="px-3 py-1 rounded-full bg-sky-100 text-sky-700 font-bold text-xs">
+                                Fathah (A)
+                            </span>
+                        </div>
+
+                        <div id="l3-harakat-selector" class="grid grid-cols-3 lg:grid-cols-1 gap-3">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CENTER: MAIN STAGE & BIG "BUNYI" BUTTON -->
+                <div class="lg:col-span-4 order-3 lg:order-2">
+                    <div class="bg-gradient-to-b from-white to-sun-50 rounded-3xl p-6 border-4 border-sun-300 shadow-xl text-center space-y-5 sticky top-24">
+                        <div class="inline-block px-4 py-1 rounded-full bg-sun-200 text-amber-900 font-bold text-xs tracking-wide uppercase">
+                            Hasil Gabungan
+                        </div>
+
+                        <!-- Formula Pill -->
+                        <div class="flex items-center justify-center gap-2 text-xs sm:text-sm font-bold text-slate-500">
+                            <span id="l3-formula-letter" class="px-3 py-1 bg-mint-100 text-mint-800 rounded-xl">Huruf Ba</span>
+                            <span>+</span>
+                            <span id="l3-formula-harakat" class="px-3 py-1 bg-sky-100 text-sky-800 rounded-xl">Fathah</span>
+                        </div>
+
+                        <!-- Giant Combined Arabic Stage -->
+                        <div id="l3-stage-card" class="w-44 h-44 sm:w-48 sm:h-48 mx-auto rounded-3xl bg-white border-4 border-amber-300 shadow-inner flex flex-col items-center justify-center relative">
+                            <div id="l3-combined-arabic" class="arabic-glyph text-8xl font-bold text-slate-800 select-none">
+                                بَ
+                            </div>
+                        </div>
+
+                        <!-- Latin Transliteration -->
+                        <div>
+                            <div class="text-xs text-slate-400 font-semibold uppercase">Cara Membaca</div>
+                            <div id="l3-combined-latin" class="text-4xl font-extrabold text-sky-600 tracking-wider uppercase mt-1">
+                                BA
+                            </div>
+                        </div>
+
+                        <!-- Giant BUNYI Button -->
+                        <button onclick="playLevel3CombinedSound()" id="l3-bunyi-btn" class="btn-3d w-full py-4 sm:py-5 rounded-3xl bg-gradient-to-r from-emerald-400 to-mint-500 hover:from-emerald-500 hover:to-mint-600 text-white font-extrabold text-2xl sm:text-3xl shadow-[0_7px_0_#15803D] flex items-center justify-center gap-3">
+                            <span class="text-3xl">🔊</span>
+                            <span>BUNYI</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- RIGHT: STEP 1 LETTER SELECTOR (DESKTOP) -->
+                <div class="lg:col-span-4 order-1 lg:order-3">
+                    <div class="bg-white rounded-3xl p-5 border-4 border-mint-200 shadow-sm space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="font-bold text-lg text-slate-800 flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-full bg-mint-500 text-white text-sm flex items-center justify-center">1</span>
+                                Pilih Huruf
+                            </h3>
+                            <span id="l3-selected-letter-badge" class="px-3 py-1 rounded-full bg-mint-100 text-mint-700 font-bold text-xs">
+                                Ba (ب)
+                            </span>
+                        </div>
+                        
+                        <div dir="rtl" id="l3-letter-selector" class="grid grid-cols-5 sm:grid-cols-6 lg:grid-cols-4 gap-2 max-h-72 lg:max-h-[420px] overflow-y-auto p-1 custom-scroll">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Navigation Footer -->
+            <div class="flex justify-between items-center pt-4">
+                <button onclick="navigateTo('level2')" class="px-5 py-2.5 rounded-xl bg-white border-2 border-slate-200 font-bold text-slate-600 hover:bg-slate-50">
+                    ← Level 2: Harakat
+                </button>
+                <button onclick="navigateTo('home')" class="px-5 py-2.5 rounded-xl bg-mint-100 border-2 border-mint-300 font-bold text-mint-800 hover:bg-mint-200">
+                    🏠 Kembali ke Beranda
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-white border-t-2 border-slate-100 py-5 px-4 mt-10">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p class="font-semibold text-slate-600">Petualangan Huruf Hijaiyah • Media Pembelajaran Interaktif Anak</p>
+            <p>Belajar Mengenal Huruf & Harakat Dasar</p>
+        </div>
+    </footer>
+
+    <!-- ==================== JAVASCRIPT LOGIC & CURRICULUM DATA ==================== -->
+    <script>
+        // =========================================================================
+        // PENGATURAN LINK FOLDER REKAMAN SUARA GITHUB
+        // Tempel (paste) URL folder utama audio dari GitHub Pages / Raw GitHub Anda di bawah ini.
+        // Contoh: "https://username.github.io/nama-repo/audio" (tanpa garis miring di akhir)
+        // =========================================================================
+        const GITHUB_AUDIO_URL = "https://username.github.io/hijaiyah-audio";
+
+        /**
+         * ============================================================================
+         * 1. DATA KURIKULUM HURUF HIJAIYAH (29 HURUF TUNGGAL)
+         * ============================================================================
+         */
+        const HIJAIYAH_LETTERS = [
+            { id: "alif",   arabic: "ا", name: "Alif",   stem: "a",   ttsAr: "أَلِف",   syllables: { fathah: "A",   kasrah: "I",   dhammah: "U" } },
+            { id: "ba",     arabic: "ب", name: "Ba",     stem: "b",   ttsAr: "بَاء",   syllables: { fathah: "BA",  kasrah: "BI",  dhammah: "BU" } },
+            { id: "ta",     arabic: "ت", name: "Ta",     stem: "t",   ttsAr: "تَاء",   syllables: { fathah: "TA",  kasrah: "TI",  dhammah: "TU" } },
+            { id: "tsa",    arabic: "ث", name: "Tsa",    stem: "ts",  ttsAr: "ثَاء",   syllables: { fathah: "TSA", kasrah: "TSI", dhammah: "TSU" } },
+            { id: "jim",    arabic: "ج", name: "Jim",    stem: "j",   ttsAr: "جِيم",   syllables: { fathah: "JA",  kasrah: "JI",  dhammah: "JU" } },
+            { id: "ha",     arabic: "ح", name: "Ha",     stem: "h",   ttsAr: "حَاء",   syllables: { fathah: "HA",  kasrah: "HI",  dhammah: "HU" } },
+            { id: "kha",    arabic: "خ", name: "Kha",    stem: "kh",  ttsAr: "خَاء",   syllables: { fathah: "KHA", kasrah: "KHI", dhammah: "KHU" } },
+            { id: "dal",    arabic: "د", name: "Dal",    stem: "d",   ttsAr: "دَال",   syllables: { fathah: "DA",  kasrah: "DI",  dhammah: "DU" } },
+            { id: "dzal",   arabic: "ذ", name: "Dzal",   stem: "dz",  ttsAr: "ذَال",   syllables: { fathah: "DZA", kasrah: "DZI", dhammah: "DZU" } },
+            { id: "ra",     arabic: "ر", name: "Ra",     stem: "r",   ttsAr: "رَاء",   syllables: { fathah: "RA",  kasrah: "RI",  dhammah: "RU" } },
+            { id: "zai",    arabic: "ز", name: "Zai",    stem: "z",   ttsAr: "زَاي",   syllables: { fathah: "ZA",  kasrah: "ZI",  dhammah: "ZU" } },
+            { id: "sin",    arabic: "س", name: "Sin",    stem: "s",   ttsAr: "سِين",   syllables: { fathah: "SA",  kasrah: "SI",  dhammah: "SU" } },
+            { id: "syin",   arabic: "ش", name: "Syin",   stem: "sy",  ttsAr: "شِين",   syllables: { fathah: "SYA", kasrah: "SYI", dhammah: "SYU" } },
+            { id: "shad",   arabic: "ص", name: "Shad",   stem: "sh",  ttsAr: "صَاد",   syllables: { fathah: "SHA", kasrah: "SHI", dhammah: "SHU" } },
+            { id: "dhad",   arabic: "ض", name: "Dhad",   stem: "dh",  ttsAr: "ضَاد",   syllables: { fathah: "DHA", kasrah: "DHI", dhammah: "DHU" } },
+            { id: "tha",    arabic: "ط", name: "Tha",    stem: "th",  ttsAr: "طَاء",   syllables: { fathah: "THA", kasrah: "THI", dhammah: "THU" } },
+            { id: "zha",    arabic: "ظ", name: "Zha",    stem: "zh",  ttsAr: "ظَاء",   syllables: { fathah: "ZHA", kasrah: "ZHI", dhammah: "ZHU" } },
+            { id: "ain",    arabic: "ع", name: "'Ain",   stem: "'a",  ttsAr: "عَيْن",  syllables: { fathah: "'A",  kasrah: "'I",  dhammah: "'U" } },
+            { id: "ghain",  arabic: "غ", name: "Ghain",  stem: "gh",  ttsAr: "غَيْن",  syllables: { fathah: "GHA", kasrah: "GHI", dhammah: "GHU" } },
+            { id: "fa",     arabic: "ف", name: "Fa",     stem: "f",   ttsAr: "فَاء",   syllables: { fathah: "FA",  kasrah: "FI",  dhammah: "FU" } },
+            { id: "qaf",    arabic: "ق", name: "Qaf",    stem: "q",   ttsAr: "قَاف",   syllables: { fathah: "QA",  kasrah: "QI",  dhammah: "QU" } },
+            { id: "kaf",    arabic: "ك", name: "Kaf",    stem: "k",   ttsAr: "كَاف",   syllables: { fathah: "KA",  kasrah: "KI",  dhammah: "KU" } },
+            { id: "lam",    arabic: "ل", name: "Lam",    stem: "l",   ttsAr: "لَام",   syllables: { fathah: "LA",  kasrah: "LI",  dhammah: "LU" } },
+            { id: "mim",    arabic: "م", name: "Mim",    stem: "m",   ttsAr: "مِيم",   syllables: { fathah: "MA",  kasrah: "MI",  dhammah: "MU" } },
+            { id: "nun",    arabic: "ن", name: "Nun",    stem: "n",   ttsAr: "نُون",   syllables: { fathah: "NA",  kasrah: "NI",  dhammah: "NU" } },
+            { id: "wawu",   arabic: "و", name: "Wawu",   stem: "w",   ttsAr: "وَاو",   syllables: { fathah: "WA",  kasrah: "WI",  dhammah: "WU" } },
+            { id: "ha2",    arabic: "ه", name: "Ha Besar", stem: "h", ttsAr: "هَاء",   syllables: { fathah: "HA",  kasrah: "HI",  dhammah: "HU" } },
+            { id: "hamzah", arabic: "ء", name: "Hamzah", stem: "a",   ttsAr: "هَمْزَة", syllables: { fathah: "A",   kasrah: "I",   dhammah: "U" } },
+            { id: "ya",     arabic: "ي", name: "Ya",     stem: "y",   ttsAr: "يَاء",   syllables: { fathah: "YA",  kasrah: "YI",  dhammah: "YU" } }
+        ];
+
+        /**
+         * ============================================================================
+         * 2. DATA 3 HARAKAT DASAR (LEVEL 2 & LEVEL 3)
+         * Unicode Diacritics:
+         * Fathah  = \u064E
+         * Kasrah  = \u0650
+         * Dhammah = \u064F
+         * ============================================================================
+         */
+        const HARAKAT_LIST = [
+            {
+                id: "fathah",
+                name: "Fathah",
+                mark: "\u064E",
+                displaySample: "اَ",
+                standaloneVisual: "اَ",
+                vowel: "A",
+                positionText: "Garis miring di ATAS huruf",
+                colorTheme: "mint",
+                functionTitle: "Fungsi Harakat Fathah",
+                functionDesc: "Fathah terletak di ATAS huruf hijaiyah. Fungsinya adalah membuat huruf berbunyi vokal 'A', seperti saat mulut kita terbuka lebar."
+            },
+            {
+                id: "kasrah",
+                name: "Kasrah",
+                mark: "\u0650",
+                displaySample: "اِ",
+                standaloneVisual: "اِ",
+                vowel: "I",
+                positionText: "Garis miring di BAWAH huruf",
+                colorTheme: "sky",
+                functionTitle: "Fungsi Harakat Kasrah",
+                functionDesc: "Kasrah terletak di BAWAH huruf hijaiyah. Fungsinya adalah membuat huruf berbunyi vokal 'I', seperti saat kita tersenyum."
+            },
+            {
+                id: "dhammah",
+                name: "Dhammah",
+                mark: "\u064F",
+                displaySample: "اُ",
+                standaloneVisual: "اُ",
+                vowel: "U",
+                positionText: "Seperti huruf wawu kecil di ATAS",
+                colorTheme: "sun",
+                functionTitle: "Fungsi Harakat Dhammah",
+                functionDesc: "Dhammah berbentuk seperti huruf wawu kecil di ATAS huruf. Fungsinya adalah membuat huruf berbunyi vokal 'U', dengan bibir sedikit membulat ke depan."
+            }
+        ];
+
+        // State Aplikasi
+        let currentView = "home";
+        let lastLevel1Letter = HIJAIYAH_LETTERS[0];
+        let currentFunctionHarakat = HARAKAT_LIST[0];
+        let l3SelectedLetter = HIJAIYAH_LETTERS[1]; // Default: Ba
+        let l3SelectedHarakat = HARAKAT_LIST[0];   // Default: Fathah
+        let activeAudioElement = null;
+
+        /**
+         * ============================================================================
+         * 3. AUDIO ENGINE (GITHUB MP3 + SMART FALLBACK TTS & WEB AUDIO CHIME)
+         * ============================================================================
+         */
+        function playPlayfulPopSound() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = "sine";
+                osc.frequency.setValueAtTime(520, ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(780, ctx.currentTime + 0.08);
+                gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.09);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.09);
+            } catch (e) {
+                // Abaikan jika browser memblokir audio context sebelum interaksi
+            }
+        }
+
+        function speakFallbackTTS(text, lang = "ar-SA") {
+            if (!("speechSynthesis" in window)) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = lang;
+            utterance.rate = lang === "ar-SA" ? 0.85 : 0.95;
+            utterance.pitch = 1.1; // Sedikit lebih cerah ramah anak
+            window.speechSynthesis.speak(utterance);
+        }
+
+        /**
+         * Memutar audio dari GITHUB_AUDIO_URL terlebih dahulu.
+         * Jika file MP3 di GitHub belum tersedia / error, otomatis menjalankan fallback TTS.
+         */
+        function playSmartAudio({ relativePath, label, fallbackText, fallbackLang = "ar-SA" }) {
+            playPlayfulPopSound();
+
+            const cleanBaseUrl = GITHUB_AUDIO_URL.replace(/\/+$/, "");
+            const fullUrl = `${cleanBaseUrl}/${relativePath}`;
+
+            const statusText = document.getElementById("audio-status-text");
+            const indicator = document.getElementById("audio-indicator");
+
+            statusText.textContent = `Memutar: ${label}`;
+            indicator.className = "inline-block w-2.5 h-2.5 rounded-full bg-amber-400 animate-ping";
+
+            // Hentikan audio sebelumnya jika masih berjalan
+            if (activeAudioElement) {
+                activeAudioElement.pause();
+                activeAudioElement = null;
+            }
+
+            const audio = new Audio(fullUrl);
+            activeAudioElement = audio;
+
+            audio.oncanplaythrough = () => {
+                indicator.className = "inline-block w-2.5 h-2.5 rounded-full bg-emerald-500";
+                statusText.textContent = `Memutar: ${label}`;
+            };
+
+            audio.onended = () => {
+                indicator.className = "inline-block w-2.5 h-2.5 rounded-full bg-emerald-400";
+            };
+
+            audio.onerror = () => {
+                // Fallback otomatis jika file GitHub belum diunggah
+                indicator.className = "inline-block w-2.5 h-2.5 rounded-full bg-sky-400";
+                statusText.textContent = `Memutar: ${label}`;
+                speakFallbackTTS(fallbackText, fallbackLang);
+            };
+
+            audio.play().catch(() => {
+                indicator.className = "inline-block w-2.5 h-2.5 rounded-full bg-sky-400";
+                statusText.textContent = `Memutar: ${label}`;
+                speakFallbackTTS(fallbackText, fallbackLang);
+            });
+        }
+
+        /**
+         * ============================================================================
+         * 5. NAVIGASI HALAMAN / VIEW
+         * ============================================================================
+         */
+        function navigateTo(viewName) {
+            currentView = viewName;
+            const views = ["home", "level1", "level2", "level3"];
+            views.forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                const pill = document.getElementById(`nav-${v}`);
+                if (v === viewName) {
+                    el.classList.remove("hidden");
+                    pill.className = "nav-pill px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-sky-600 shadow-sm";
+                } else {
+                    el.classList.add("hidden");
+                    pill.className = "nav-pill px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900";
+                }
+            });
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        /**
+         * ============================================================================
+         * 6. RENDER & LOGIKA LEVEL 1 (HURUF TUNGGAL)
+         * ============================================================================
+         */
+        function renderLevel1() {
+            const grid = document.getElementById("hijaiyah-grid");
+            grid.innerHTML = "";
+
+            HIJAIYAH_LETTERS.forEach((letter) => {
+                const btn = document.createElement("button");
+                btn.id = `l1-card-${letter.id}`;
+                btn.className = "btn-3d group bg-white hover:bg-mint-50 rounded-3xl p-4 sm:p-5 border-4 border-mint-200 hover:border-mint-400 shadow-[0_5px_0_#BBF7D0] flex flex-col items-center justify-center gap-1 focus:outline-none";
+                btn.innerHTML = `
+                    <span class="arabic-glyph text-5xl sm:text-6xl font-bold text-slate-800 group-hover:text-mint-600 transition-colors">${letter.arabic}</span>
+                    <span class="text-xs sm:text-sm font-bold text-slate-500 group-hover:text-slate-800">${letter.name}</span>
+                `;
+                btn.onclick = () => handleLevel1Click(letter, btn);
+                grid.appendChild(btn);
+            });
+        }
+
+        function handleLevel1Click(letter, cardElement) {
+            lastLevel1Letter = letter;
+
+            // Animasi membal pada kartu
+            cardElement.classList.remove("animate-pop");
+            void cardElement.offsetWidth; // trigger reflow
+            cardElement.classList.add("animate-pop");
+
+            // Update Spotlight Banner
+            document.getElementById("l1-spot-arabic").textContent = letter.arabic;
+            document.getElementById("l1-spot-name").textContent = letter.name;
+
+            const spotBox = document.getElementById("l1-spotlight");
+            spotBox.classList.remove("animate-pop");
+            void spotBox.offsetWidth;
+            spotBox.classList.add("animate-pop");
+
+            // Putar Suara
+            playSmartAudio({
+                relativePath: `level1/${letter.id}.mp3`,
+                label: `Huruf ${letter.name}`,
+                fallbackText: letter.ttsAr,
+                fallbackLang: "ar-SA"
+            });
+        }
+
+        function replayLastLevel1() {
+            const cardEl = document.getElementById(`l1-card-${lastLevel1Letter.id}`);
+            if (cardEl) handleLevel1Click(lastLevel1Letter, cardEl);
+        }
+
+        /**
+         * ============================================================================
+         * 7. RENDER & LOGIKA LEVEL 2 (3 HARAKAT DASAR + TOMBOL FUNGSI)
+         * ============================================================================
+         */
+        function renderLevel2() {
+            const container = document.getElementById("harakat-cards-container");
+            container.innerHTML = "";
+
+            const colorStyles = {
+                mint: {
+                    border: "border-mint-300",
+                    bgSoft: "bg-mint-50",
+                    textMain: "text-mint-600",
+                    btnPrimary: "bg-mint-500 hover:bg-mint-600 shadow-[0_5px_0_#16A34A] text-white",
+                },
+                sky: {
+                    border: "border-sky-300",
+                    bgSoft: "bg-sky-50",
+                    textMain: "text-sky-600",
+                    btnPrimary: "bg-sky-500 hover:bg-sky-600 shadow-[0_5px_0_#0284C7] text-white",
+                },
+                sun: {
+                    border: "border-amber-300",
+                    bgSoft: "bg-sun-50",
+                    textMain: "text-amber-600",
+                    btnPrimary: "bg-amber-400 hover:bg-amber-500 shadow-[0_5px_0_#CA8A04] text-slate-900",
+                }
+            };
+
+            HARAKAT_LIST.forEach((h) => {
+                const style = colorStyles[h.colorTheme];
+                const card = document.createElement("div");
+                card.id = `l2-card-${h.id}`;
+                card.className = `bg-white rounded-3xl p-6 border-4 ${style.border} shadow-md flex flex-col justify-between space-y-5`;
+
+                card.innerHTML = `
+                    <div class="text-center space-y-3">
+                        <span class="inline-block px-3 py-1 rounded-full ${style.bgSoft} ${style.textMain} font-bold text-xs uppercase">
+                            Bunyi Vokal "${h.vowel}"
+                        </span>
+
+                        <!-- Klik Visual Harakat untuk Suara Nama Harakat -->
+                        <button onclick="playHarakatName('${h.id}')" class="btn-3d w-32 h-32 mx-auto rounded-3xl ${style.bgSoft} border-2 ${style.border} flex flex-col items-center justify-center group cursor-pointer" title="Klik untuk mendengar nama harakat">
+                            <span class="arabic-glyph text-7xl font-bold ${style.textMain} group-hover:scale-110 transition-transform">${h.standaloneVisual}</span>
+                        </button>
+
+                        <div>
+                            <h3 class="text-2xl font-bold text-slate-800">${h.name}</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">${h.positionText}</p>
+                        </div>
+                    </div>
+
+                    <!-- 2 Tombol Terpisah: Bunyi Nama Harakat & Tombol Fungsi -->
+                    <div class="space-y-2.5 pt-2">
+                        <button onclick="playHarakatName('${h.id}')" class="btn-3d w-full py-3 rounded-2xl ${style.btnPrimary} font-bold text-base flex items-center justify-center gap-2">
+                            <span>🔊</span>
+                            <span>Bunyi ${h.name}</span>
+                        </button>
+
+                        <button onclick="showHarakatFunction('${h.id}')" class="btn-3d w-full py-2.5 rounded-2xl bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-900 border-2 border-slate-200 hover:border-amber-300 font-bold text-sm flex items-center justify-center gap-2 transition-colors">
+                            <span>💡</span>
+                            <span>Fungsi ${h.name}</span>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function playHarakatName(harakatId) {
+            const harakat = HARAKAT_LIST.find(item => item.id === harakatId);
+            if (!harakat) return;
+
+            const card = document.getElementById(`l2-card-${harakat.id}`);
+            if (card) {
+                card.classList.remove("animate-pop");
+                void card.offsetWidth;
+                card.classList.add("animate-pop");
+            }
+
+            playSmartAudio({
+                relativePath: `level2/${harakat.id}.mp3`,
+                label: `Nama Harakat: ${harakat.name}`,
+                fallbackText: `Harakat ${harakat.name}`,
+                fallbackLang: "id-ID"
+            });
+        }
+
+        function showHarakatFunction(harakatId) {
+            const harakat = HARAKAT_LIST.find(item => item.id === harakatId);
+            if (!harakat) return;
+
+            currentFunctionHarakat = harakat;
+
+            const banner = document.getElementById("harakat-function-banner");
+            document.getElementById("func-banner-symbol").textContent = harakat.displaySample;
+            document.getElementById("func-banner-title").textContent = harakat.functionTitle;
+            document.getElementById("func-banner-desc").textContent = harakat.functionDesc;
+
+            banner.classList.remove("hidden");
+            banner.classList.remove("animate-pop");
+            void banner.offsetWidth;
+            banner.classList.add("animate-pop");
+
+            // Scroll halus jika di layar HP
+            banner.scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+            playSmartAudio({
+                relativePath: `level2/fungsi-${harakat.id}.mp3`,
+                label: `Penjelasan Fungsi ${harakat.name}`,
+                fallbackText: harakat.functionDesc,
+                fallbackLang: "id-ID"
+            });
+        }
+
+        function replayCurrentFunctionAudio() {
+            if (!currentFunctionHarakat) return;
+            playSmartAudio({
+                relativePath: `level2/fungsi-${currentFunctionHarakat.id}.mp3`,
+                label: `Penjelasan Fungsi ${currentFunctionHarakat.name}`,
+                fallbackText: currentFunctionHarakat.functionDesc,
+                fallbackLang: "id-ID"
+            });
+        }
+
+        /**
+         * ============================================================================
+         * 8. RENDER & LOGIKA LEVEL 3 (MERANGKAI HURUF + HARAKAT)
+         * ============================================================================
+         */
+        function renderLevel3() {
+            // Render Pilihan Huruf
+            const letterContainer = document.getElementById("l3-letter-selector");
+            letterContainer.innerHTML = "";
+
+            HIJAIYAH_LETTERS.forEach((letter) => {
+                const isSelected = letter.id === l3SelectedLetter.id;
+                const btn = document.createElement("button");
+                btn.id = `l3-let-${letter.id}`;
+                btn.className = `py-2.5 px-1 rounded-2xl border-2 flex flex-col items-center justify-center transition-all ${
+                    isSelected 
+                    ? "bg-mint-500 border-mint-600 text-white shadow-md scale-105" 
+                    : "bg-mint-50/50 border-mint-200 text-slate-800 hover:bg-mint-100"
+                }`;
+                btn.innerHTML = `
+                    <span class="arabic-glyph text-3xl font-bold leading-none">${letter.arabic}</span>
+                    <span class="text-[10px] font-bold mt-1 opacity-90">${letter.name}</span>
+                `;
+                btn.onclick = () => selectLevel3Letter(letter);
+                letterContainer.appendChild(btn);
+            });
+
+            // Render Pilihan 3 Harakat
+            const harakatContainer = document.getElementById("l3-harakat-selector");
+            harakatContainer.innerHTML = "";
+
+            HARAKAT_LIST.forEach((h) => {
+                const isSelected = h.id === l3SelectedHarakat.id;
+                const btn = document.createElement("button");
+                btn.id = `l3-har-${h.id}`;
+                btn.className = `py-3 px-3 rounded-2xl border-2 flex flex-col lg:flex-row items-center justify-center lg:justify-between gap-2 transition-all ${
+                    isSelected
+                    ? "bg-sky-500 border-sky-600 text-white shadow-md scale-[1.02]"
+                    : "bg-sky-50/60 border-sky-200 text-slate-800 hover:bg-sky-100"
+                }`;
+                btn.innerHTML = `
+                    <span class="arabic-glyph text-4xl font-bold leading-none">${h.standaloneVisual}</span>
+                    <div class="text-center lg:text-right">
+                        <div class="text-xs sm:text-sm font-bold">${h.name}</div>
+                        <div class="text-[10px] opacity-85">Vokal "${h.vowel}"</div>
+                    </div>
+                `;
+                btn.onclick = () => selectLevel3Harakat(h);
+                harakatContainer.appendChild(btn);
+            });
+
+            updateLevel3Stage();
+        }
+
+        function selectLevel3Letter(letter) {
+            l3SelectedLetter = letter;
+            playPlayfulPopSound();
+            renderLevel3();
+        }
+
+        function selectLevel3Harakat(harakat) {
+            l3SelectedHarakat = harakat;
+            playPlayfulPopSound();
+            renderLevel3();
+        }
+
+        function updateLevel3Stage() {
+            const combinedArabic = `${l3SelectedLetter.arabic}${l3SelectedHarakat.mark}`;
+            const combinedLatin = l3SelectedLetter.syllables[l3SelectedHarakat.id];
+
+            document.getElementById("l3-selected-letter-badge").textContent = `${l3SelectedLetter.name} (${l3SelectedLetter.arabic})`;
+            document.getElementById("l3-selected-harakat-badge").textContent = `${l3SelectedHarakat.name} (${l3SelectedHarakat.vowel})`;
+
+            document.getElementById("l3-formula-letter").textContent = `Huruf ${l3SelectedLetter.name}`;
+            document.getElementById("l3-formula-harakat").textContent = l3SelectedHarakat.name;
+
+            document.getElementById("l3-combined-arabic").textContent = combinedArabic;
+            document.getElementById("l3-combined-latin").textContent = combinedLatin;
+        }
+
+        function playLevel3CombinedSound() {
+            const combinedArabic = `${l3SelectedLetter.arabic}${l3SelectedHarakat.mark}`;
+            const combinedLatin = l3SelectedLetter.syllables[l3SelectedHarakat.id];
+
+            // Animasi panggung utama
+            const stageCard = document.getElementById("l3-stage-card");
+            stageCard.classList.remove("animate-pop");
+            void stageCard.offsetWidth;
+            stageCard.classList.add("animate-pop");
+
+            // Panggil MP3 GitHub format: level3/{huruf}-{harakat}.mp3 (contoh: level3/ba-fathah.mp3)
+            playSmartAudio({
+                relativePath: `level3/${l3SelectedLetter.id}-${l3SelectedHarakat.id}.mp3`,
+                label: `Bunyi "${combinedLatin}" (${l3SelectedLetter.name} + ${l3SelectedHarakat.name})`,
+                fallbackText: combinedArabic,
+                fallbackLang: "ar-SA"
+            });
+        }
+
+        /**
+         * ============================================================================
+         * 7. INISIALISASI APLIKASI
+         * ============================================================================
+         */
+        window.onload = function () {
+            renderLevel1();
+            renderLevel2();
+            renderLevel3();
+        };
+    </script>
+</body>
+</html>
